@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Vetrivazhi animated brand intro: shown briefly on a fresh app load. */
+.brand-intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  animation: brand-splash-exit 420ms ease 2.18s forwards;
+}
+.brand-intro-content {
+  width: min(78vw, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: brand-logo-arrive 650ms cubic-bezier(.2,.8,.2,1) both;
+}
+.brand-intro-emblem {
+  position: relative;
+  width: min(56vw, 245px);
+  aspect-ratio: 600 / 750;
+  margin-bottom: 5px;
+}
+.brand-intro-rays,
+.brand-intro-person {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.brand-intro-rays {
+  animation: brand-rays-rise 1.55s cubic-bezier(.22,.7,.25,1) both;
+}
+.brand-intro-person {
+  animation: brand-person-jump 1.8s cubic-bezier(.3,.7,.3,1) both;
+  transform-origin: 50% 85%;
+}
+.brand-intro-wordmark {
+  display: block;
+  width: min(78vw, 350px);
+  height: auto;
+  animation: brand-wordmark-in 600ms ease 250ms both;
+}
+.brand-intro-tagline {
+  display: block;
+  width: min(78vw, 350px);
+  height: auto;
+  animation: brand-wordmark-in 600ms ease 420ms both;
+}
+@keyframes brand-logo-arrive {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes brand-rays-rise {
+  0% { opacity: .45; transform: translateY(9px); }
+  65% { opacity: 1; transform: translateY(-4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes brand-person-jump {
+  0% { opacity: .4; transform: translateY(13px) scale(.96); }
+  38% { opacity: 1; transform: translateY(-9px) scale(1.015); }
+  62% { transform: translateY(2px) scale(.995); }
+  82% { transform: translateY(-3px) scale(1.005); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes brand-wordmark-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes brand-splash-exit {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro-splash,
+  .brand-intro-content,
+  .brand-intro-rays,
+  .brand-intro-person,
+  .brand-intro-wordmark,
+  .brand-intro-tagline {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
