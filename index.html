@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      // Gracefully handle Vite HMR WebSockets in preview environments where HMR is disabled
+      (function() {
+        const NativeWebSocket = window.WebSocket;
+        if (NativeWebSocket) {
+          function MockViteWebSocket(url, protocols) {
+            const isViteHmr = (typeof protocols === 'string' && (protocols === 'vite-hmr' || protocols === 'vite-ping')) ||
+                              (Array.isArray(protocols) && (protocols.includes('vite-hmr') || protocols.includes('vite-ping')));
+            if (isViteHmr) {
+              const listeners = {};
+              const fakeWs = {
+                readyState: 1, // WebSocket.OPEN
+                CONNECTING: 0,
+                OPEN: 1,
+                CLOSING: 2,
+                CLOSED: 3,
+                url: String(url),
+                protocol: Array.isArray(protocols) ? protocols[0] : (protocols || ''),
+                addEventListener(type, cb) {
+                  if (!listeners[type]) listeners[type] = [];
+                  listeners[type].push(cb);
+                  if (type === 'open') {
+                    setTimeout(() => {
+                      try { cb({ type: 'open' }); } catch (e) {}
+                    }, 0);
+                  }
+                },
+                removeEventListener(type, cb) {
+                  if (listeners[type]) {
+                    listeners[type] = listeners[type].filter(l => l !== cb);
+                  }
+                },
+                dispatchEvent() { return true; },
+                send() {},
+                close() {
+                  fakeWs.readyState = 3;
+                  if (listeners['close']) {
+                    listeners['close'].forEach(cb => {
+                      try { cb({ type: 'close', wasClean: true }); } catch (e) {}
+                    });
+                  }
+                }
+              };
+              return fakeWs;
+            }
+            return new NativeWebSocket(url, protocols);
+          }
+          MockViteWebSocket.prototype = NativeWebSocket.prototype;
+          MockViteWebSocket.CONNECTING = NativeWebSocket.CONNECTING;
+          MockViteWebSocket.OPEN = NativeWebSocket.OPEN;
+          MockViteWebSocket.CLOSING = NativeWebSocket.CLOSING;
+          MockViteWebSocket.CLOSED = NativeWebSocket.CLOSED;
+          window.WebSocket = MockViteWebSocket;
+        }
+        const origError = console.error;
+        console.error = function(...args) {
+          if (args[0] && typeof args[0] === 'string' && (args[0].includes('WebSocket closed without opened') || args[0].includes('[vite] failed to connect to websocket'))) {
+            return;
+          }
+          if (args[0] instanceof Error && args[0].message && args[0].message.includes('WebSocket closed without opened')) {
+            return;
+          }
+          origError.apply(console, args);
+        };
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VetriVazhi - Your Gateway to Opportunities</title>
+    <meta name="description" content="Discover government schemes, scholarships, competitive exams and public opportunities relevant to you. Your Gateway to Opportunities." />
+    <meta property="og:title" content="VetriVazhi - Your Gateway to Opportunities" />
+    <meta property="og:description" content="Discover government schemes, scholarships, competitive exams and public opportunities relevant to you. Your Gateway to Opportunities." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#582C83" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="VetriVazhi" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased font-sans">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
